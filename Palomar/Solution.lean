@@ -297,17 +297,18 @@ private lemma localDtNClose_iff {L c_min C_max : ℝ} (hL : 0 < L) (hc_min : 0 <
     obtain ⟨hU2m, hU2h⟩ := (isWeakH1AnisoHarmonic_iff hL A₂ U₂).mp hU₂
     obtain ⟨hsub1_h1, hsub1m⟩ := (mem_H10Box3_iff hL (U₁ - G)).mp hsub₁
     obtain ⟨hsub2_h1, hsub2m⟩ := (mem_H10Box3_iff hL (U₂ - G)).mp hsub₂
+    let G0v : H1Ambient L := G0.1
     have hsub1m' : (⟨U₁, hU1m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 ∈
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
       have heq : (⟨U₁, hU1m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 =
           ⟨U₁ - G, hsub1_h1⟩ :=
-        Subtype.ext (show U₁ - G0.1 = U₁ - G from congrArg (U₁ - ·) hGe.symm)
+        Subtype.ext (show U₁ - G0v = U₁ - G from congrArg (U₁ - ·) hGe.symm)
       rw [heq]; exact hsub1m
     have hsub2m' : (⟨U₂, hU2m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 ∈
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
       have heq : (⟨U₂, hU2m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 =
           ⟨U₂ - G, hsub2_h1⟩ :=
-        Subtype.ext (show U₂ - G0.1 = U₂ - G from congrArg (U₂ - ·) hGe.symm)
+        Subtype.ext (show U₂ - G0v = U₂ - G from congrArg (U₂ - ·) hGe.symm)
       rw [heq]; exact hsub2m
     have hU1eq : (⟨U₁, hU1m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) =
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift hL hc_min hA₁ hE₁ G0 :=
@@ -337,6 +338,16 @@ private lemma edgePt_eq (L z : ℝ) :
   fin_cases i <;> simp [edgePt,
     MathlibExt.Analysis.Scattering.AdjacentFaceKernelBound3D.edgePt,
     MathlibExt.Analysis.Scattering.EdgePoissonIntegral3D.facePt]
+
+private lemma qP_eq (L : ℝ) :
+    qP L = MathlibExt.Analysis.Scattering.OppositeFaceAffineLayerGauge3D.qP L := by
+  ext i
+  fin_cases i <;> simp [qP, MathlibExt.Analysis.Scattering.OppositeFaceAffineLayerGauge3D.qP]
+
+private lemma qM_eq (L : ℝ) :
+    qM L = MathlibExt.Analysis.Scattering.OppositeFaceAffineLayerGauge3D.qM L := by
+  ext i
+  fin_cases i <;> simp [qM, MathlibExt.Analysis.Scattering.OppositeFaceAffineLayerGauge3D.qM, neg_div]
 
 private lemma toExtAffineLayerClass {L R c C Λ M β : ℝ} {γ : R3 → ℝ}
     (h : AffineLayerClass L R c C Λ M β γ) :
@@ -542,7 +553,7 @@ theorem disjoint_patch_not_unique_any_placement_3d {L : ℝ} (hL : 0 < L) :
           (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hc₁.bnd)
           (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hc₂.contDiff.continuous)
           (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hc₂.bnd)
-          _ _ 0).mpr hloc)
+          _ _ 0).mpr (by rw [qP_eq L, qM_eq L]; exact hloc))
 
 end AdjacentFaceCalderonObstruction3DChallenge
 end
