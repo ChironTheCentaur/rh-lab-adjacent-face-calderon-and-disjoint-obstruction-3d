@@ -1,0 +1,18 @@
+{
+  "title": "Adjacent-Face 3D Calderon Uniqueness and Disjoint-Patch Harmonic-Gauge Obstruction in Lean 4",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "Apache-2.0",
+  "upload_type": "software",
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "Calderon problem",
+    "partial data",
+    "harmonic gauge",
+    "inverse problems"
+  ]
+}

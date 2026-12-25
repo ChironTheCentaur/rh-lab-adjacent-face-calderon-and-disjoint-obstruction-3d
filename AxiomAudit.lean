@@ -1,0 +1,12 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms AdjacentFaceCalderonAndObstruction3DChallenge.adjacent_face_calderon_unique_3d
+#print axioms AdjacentFaceCalderonAndObstruction3DChallenge.adjacent_face_calderon_unique_nonvacuous_3d
+#print axioms AdjacentFaceCalderonAndObstruction3DChallenge.pairing_eq_of_harmonic_gauge_3d
+#print axioms AdjacentFaceCalderonAndObstruction3DChallenge.disjoint_patch_not_unique_any_placement_3d
