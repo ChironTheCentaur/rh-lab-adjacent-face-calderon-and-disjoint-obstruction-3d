@@ -17,41 +17,57 @@ namespace AdjacentFaceCalderonObstruction3DChallenge
 open MeasureTheory Metric Set Matrix Real
 open scoped BigOperators RealInnerProductSpace
 
+abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
-abbrev AnisoMatR (d : ℕ) := EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ
 abbrev b3 : OrthonormalBasis (Fin 3) ℝ R3 := EuclideanSpace.basisFun (Fin 3) ℝ
+abbrev AnisoMatR (d : ℕ) := Rd d → Matrix (Fin d) (Fin d) ℝ
 
-def closedBox (L : ℝ) : Set R3 := {x : R3 | ∀ i : Fin 3, |x i| ≤ L / 2}
-def boxSetND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d))) (L : ℝ) :
-    Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ j : Fin d, ⟪b j, x⟫ ∈ Ioc (-L / 2) (L / 2)}
-def IsBoxBdryPoint (L : ℝ) (x : R3) : Prop :=
-  (∀ i : Fin 3, |x i| ≤ L / 2) ∧ ∃ i : Fin 3, |x i| = L / 2
-def VanishesBoxBdryR (L : ℝ) (φ : R3 → ℝ) : Prop :=
-  ∀ x : R3, (∀ i, |x i| ≤ L / 2) → (∃ i, |x i| = L / 2) → φ x = 0
-def VanishesOffPatch (L : ℝ) (V : Set R3) (g : R3 → ℝ) : Prop :=
-  ∀ x : R3, (∀ i, |x i| ≤ L / 2) → (∃ i, |x i| = L / 2) → x ∉ V → g x = 0
-
-noncomputable def isoMat3 (γ : R3 → ℝ) : AnisoMatR 3 := fun x => γ x • (1 : Matrix (Fin 3) (Fin 3) ℝ)
-noncomputable def gradVec {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : Fin d → ℝ :=
+def boxCoordEquiv {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) : (Fin d → ℝ) ≃ᵐ Rd d :=
+  (MeasurableEquiv.toLp 2 (Fin d → ℝ)).trans b.repr.symm.toHomeomorph.toMeasurableEquiv
+def boxCube (d : ℕ) (L : ℝ) : Set (Fin d → ℝ) :=
+  Set.univ.pi fun _ : Fin d => Set.Ioc (-L / 2) (L / 2)
+def boxPoint {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ (Rd (m + 1))) (j : Fin (m + 1))
+    (t : ℝ) (y : Fin m → ℝ) : Rd (m + 1) :=
+  boxCoordEquiv b (j.insertNth t y)
+def boxSetND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (L : ℝ) : Set (Rd d) :=
+  {x : Rd d | ∀ j : Fin d, ⟪b j, x⟫ ∈ Set.Ioc (-L / 2) (L / 2)}
+noncomputable def gradVec {d : ℕ} (u : Rd d → ℝ) (x : Rd d) : Fin d → ℝ :=
   fun i => fderiv ℝ u x (EuclideanSpace.single i 1)
-noncomputable def μBox3 (L : ℝ) : Measure R3 := Measure.restrict volume (boxSetND b3 L)
-abbrev H1Ambient (L : ℝ) := Lp (EuclideanSpace ℝ (Fin 4)) 2 (μBox3 L)
+def VanishesBoxBdryR (L : ℝ) (e : R3 → ℝ) : Prop :=
+  ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+    e (boxPoint b3 j (L / 2) y) = 0 ∧ e (boxPoint b3 j (-L / 2) y) = 0
 
+noncomputable abbrev μBox3 (L : ℝ) : Measure R3 := volume.restrict (boxSetND b3 L)
+noncomputable abbrev H1Ambient (L : ℝ) := Lp (EuclideanSpace ℝ (Fin 4)) 2 (μBox3 L)
+
+noncomputable def jet4 (u : R3 → ℝ) (x : R3) : EuclideanSpace ℝ (Fin 4) :=
+  WithLp.toLp 2 (fun k : Fin 4 => Fin.cases (u x) (fun j : Fin 3 => gradVec u x j) k)
 def IsH1Jet (L : ℝ) (u : R3 → ℝ) (U : H1Ambient L) : Prop :=
-  ∀ᵐ x ∂(μBox3 L), U x = WithLp.toLp 2 ![u x, gradVec u x 0, gradVec u x 1, gradVec u x 2]
+  (U : R3 → EuclideanSpace ℝ (Fin 4)) =ᵐ[μBox3 L] jet4 u
+
 def H1Box3 (L : ℝ) : Set (H1Ambient L) :=
-  {U | ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → VanishesBoxBdryR L φ → ∀ j : Fin 3,
-    ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
-      (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) = 0}
+  { U : H1Ambient L |
+    ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → VanishesBoxBdryR L φ → ∀ j : Fin 3,
+      ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
+            (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) = 0 }
+
 def H10Box3 (L : ℝ) : Set (H1Ambient L) :=
-  closure {U : H1Ambient L | ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U}
+  closure { U : H1Ambient L |
+    ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U }
+
 noncomputable def h1AnisoBilin (L : ℝ) (A : AnisoMatR 3) (U V : H1Ambient L) : ℝ :=
   ∫ x, dotProduct (fun i : Fin 3 => (U x : EuclideanSpace ℝ (Fin 4)) i.succ)
     ((A x).mulVec (fun j : Fin 3 => (V x : EuclideanSpace ℝ (Fin 4)) j.succ)) ∂(μBox3 L)
+
 def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :=
   U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
+
+def closedBox (L : ℝ) : Set R3 := {x : R3 | ∀ i : Fin 3, |x i| ≤ L / 2}
+def IsBoxBdryPoint (L : ℝ) (x : R3) : Prop :=
+  (∀ i : Fin 3, |x i| ≤ L / 2) ∧ ∃ i : Fin 3, |x i| = L / 2
+def VanishesOffPatch (L : ℝ) (V : Set R3) (g : R3 → ℝ) : Prop :=
+  ∀ x : R3, (∀ i, |x i| ≤ L / 2) → (∃ i, |x i| = L / 2) → x ∉ V → g x = 0
+noncomputable def isoMat3 (γ : R3 → ℝ) : AnisoMatR 3 := fun x => γ x • (1 : Matrix (Fin 3) (Fin 3) ℝ)
 
 noncomputable def h1BoxNormSmooth (L : ℝ) (g : R3 → ℝ) : ℝ :=
   Real.sqrt ((∫ x in boxSetND b3 L, (g x) ^ 2) +
@@ -202,9 +218,18 @@ private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
         ⟨e, he, hb, rfl⟩, (eq_embH1_of_isH1Jet hL (he.of_le (by norm_num)) hjet).symm⟩
     · rintro ⟨W, ⟨e, he, hb, rfl⟩, rfl⟩
       exact ⟨e, he, hb, isH1Jet_embH1 hL (he.of_le (by norm_num))⟩
-  have hcl_eq := congrArg closure hset
-  change U' ∈ closure _ ↔ _
-  rw [hcl_eq]; exact mem_closure_ext_h10Pre_iff hL U'
+  have hcl_eq : closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) =
+      closure (Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) :=
+    congrArg closure hset
+  have hiff : U' ∈ closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) ↔
+      ∃ hU : U' ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L,
+        (⟨U', hU⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) ∈
+          MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+    rw [hcl_eq]; exact mem_closure_ext_h10Pre_iff hL U'
+  exact hiff
 
 private lemma isWeakH1AnisoHarmonic_iff {L : ℝ} (hL : 0 < L) (A : AnisoMatR 3) (U : H1Ambient L) :
     IsWeakH1AnisoHarmonic L A U ↔
