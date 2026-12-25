@@ -42,5 +42,11 @@
     "AdjacentFaceCalderonObstruction3DChallenge.qN1",
     "AdjacentFaceCalderonObstruction3DChallenge.qM",
     "AdjacentFaceCalderonObstruction3DChallenge.DataDetermine"
-  ]
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
 }

@@ -2,7 +2,9 @@
 Copyright 2026 Skyler Niedzielski.
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 -/
-import Palomar.Solution
+module
+
+public import Palomar.Solution
 
 #print axioms AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_unique_anywhere_3d
 #print axioms AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_unique_anywhere_nonvacuous_3d
