@@ -1,10 +1,10 @@
-# Adjacent-Face 3D Calderón Uniqueness (Affine Layer) & Disjoint-Patch Harmonic-Gauge Obstruction (Lean 4.36.0)
+# Adjacent-Face 3D Calderón Uniqueness (Patches Anywhere), Quantitative Log Stability & Disjoint-Patch Obstruction (Lean 4.36.0)
 
-Standalone, axiom-clean Lean 4.36.0 + Mathlib formalization establishing BOTH **sharp adjacent-face partial-data 3D Calderón uniqueness** AND its **matching Daudé–Kamran–Nicoleau (2019, *Ann. Inst. Fourier* 69, `doi:10.5802/aif.3242`) disjoint-patch non-uniqueness obstruction**:
+Standalone, axiom-clean Lean 4.36.0 + Mathlib formalization establishing the complete sharp boundary for partial-data 3D Calderón inverse problems on the cube `Q_L = [-L/2, L/2]³`:
 
-1. **`adjacent_face_calderon_unique_3d`** & **`adjacent_face_calderon_unique_nonvacuous_3d`** — Exact doubly-local weak `H¹(Q_L)` DtN data on open patches containing adjacent-face half-discs touching a cube edge uniquely determine conductivities in `AffineAprioriClass` (unknown affine boundary layer, arbitrary interior core), with a non-constant witness on disjoint open patches.
-2. **`pairing_eq_of_harmonic_gauge_3d`** — Harmonic-gauge invariance (`γ = c²`, `Δc = 0`, `c = 1` on `∂Q_L ∩ (V_D ∪ V_N)`) yields identical doubly-local weak `H¹(Q_L)` DtN pairings for disjoint patches.
-3. **`disjoint_patch_not_unique_any_placement_3d`** — Explicit smooth witness `√γ = 1 + (x₀ - L/2)(x₁ - L/2)/(4L²)` (`γ(0) ≠ 1`) breaking `AffineLayer` for every `σ ≤ L/2` and proving disjoint-patch Calderón uniqueness fails on the same face, on adjacent faces, and (even inside `AffineLayerClass`) on opposite faces.
+1. **`adjacent_face_calderon_unique_anywhere_3d`** & **`_nonvacuous_3d`** — **Theorem B (Patches Anywhere):** exact doubly-local weak `H¹(Q_L)` DtN data on arbitrary open patches anywhere inside two adjacent open faces (NOT required to touch the common edge!) uniquely determine conductivities in `AffineAprioriClass` (unknown affine boundary layer, arbitrary interior core), witnessed by disjoint radius-`L/4` centre patches staying distance `L/4` from the edge.
+2. **`adjacent_face_calderon_log_stability_3d`** & **`_nonvacuous_3d`** — Quantitative logarithmic stability `|γ₁ x - γ₂ x| ≤ K (log (1/ε))^{-(2/5)·2α/(2α+3)}` from noisy adjacent-face partial DtN data.
+3. **`pairing_eq_of_harmonic_gauge_3d`** & **`disjoint_patch_not_unique_any_placement_3d`** — Matching Daudé–Kamran–Nicoleau (2019, *Ann. Inst. Fourier* 69, `doi:10.5802/aif.3242`) harmonic-gauge obstruction showing uniqueness fails without the affine layer on same and adjacent faces, and fails even inside `AffineLayerClass` on opposite faces.
 
 ## Verification
 

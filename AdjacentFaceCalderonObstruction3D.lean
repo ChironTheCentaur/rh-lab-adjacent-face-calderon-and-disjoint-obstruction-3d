@@ -4,5 +4,6 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 -/
 module
 
-public import MathlibExt.Analysis.Scattering.AdjacentFaceKernelBound3D
+public import MathlibExt.Analysis.Scattering.AdjacentFaceTheoremB3D
+public import MathlibExt.Analysis.Scattering.AdjacentFaceLogStability3D
 public import MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D

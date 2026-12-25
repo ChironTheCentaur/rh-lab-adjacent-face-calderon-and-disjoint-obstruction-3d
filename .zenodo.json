@@ -1,5 +1,5 @@
 {
-  "title": "Adjacent-Face 3D Calderon Uniqueness and Disjoint-Patch Harmonic-Gauge Obstruction in Lean 4",
+  "title": "Adjacent-Face 3D Calderon Uniqueness (Patches Anywhere), Quantitative Logarithmic Stability, and Disjoint-Patch Obstruction in Lean 4",
   "creators": [
     {
       "name": "Niedzielski, Skyler"
@@ -12,6 +12,7 @@
     "Mathlib",
     "Calderon problem",
     "partial data",
+    "logarithmic stability",
     "harmonic gauge",
     "inverse problems"
   ]

@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Adjacent-Face 3D Calderon Uniqueness with Affine Boundary Layer and Disjoint-Patch Harmonic-Gauge Obstruction
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization establishing BOTH sharp adjacent-face partial-data 3D Calderon uniqueness AND its matching disjoint-patch non-uniqueness obstruction on the 3D cube Q_L: (1) exact doubly-local weak H^1(Q_L) DtN data on two open patches containing radius-r half-discs on adjacent faces meeting at a cube edge uniquely determine conductivities gamma in AffineAprioriClass (sqrt(gamma) affine in a boundary layer with unknown coefficients and arbitrary interior core), paired with a non-constant witness; (2) following Daude-Kamran-Nicoleau (2019), harmonic-gauge invariance proves that without the affine-layer condition disjoint-patch uniqueness fails in every placement (same face, adjacent faces, and opposite faces), with an explicit smooth witness sqrt(gamma) = 1 + (x_0 - L/2)(x_1 - L/2)/(4L^2) breaking AffineLayer for every sigma <= L/2.'
+  name: Adjacent-Face 3D Calderon Uniqueness (Patches Anywhere), Quantitative Log Stability & Disjoint-Patch Harmonic-Gauge Obstruction
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization establishing the complete sharp boundary between partial-data 3D Calderon identifiability and non-uniqueness on the cube Q_L = [-L/2, L/2]^3: (1) Theorem B adjacent-face uniqueness for conductivities with an unknown affine boundary layer and arbitrary interior core, with Dirichlet and Neumann patches of arbitrary size placed ANYWHERE on two adjacent open faces (not required to touch the common edge), plus a non-constant disjoint centre-patch witness; (2) quantitative logarithmic stability |gamma_1 - gamma_2| <= K (log(1/eps))^(-(2/5)*2*alpha/(2*alpha+3)) for noisy doubly-local weak H^1(Q_L) DtN data on adjacent faces; and (3) the matching Daude-Kamran-Nicoleau (2019) harmonic-gauge disjoint-patch non-uniqueness obstruction showing uniqueness fails without the affine layer on same and adjacent faces, and fails even inside AffineLayerClass on opposite faces.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -13,7 +13,7 @@ classification:
   - math.AP
   msc2020:
   - 35R30
-  - 35J15
+  - 35J25
 sources:
 - title: Non-uniqueness results for the anisotropic Calderon problem with data measured on disjoint sets
   authors:
@@ -21,13 +21,21 @@ sources:
   - Niky Kamran
   - Francois Nicoleau
   type: paper
-  location: Annales de l''Institut Fourier 69 (2019), no. 1, 119-170; doi:10.5802/aif.3242
+  location: Annales de l'Institut Fourier 69 (2019), no. 1, 119-170; doi:10.5802/aif.3242
   relationship: adapts
   author_endorsement: n/a
-  note: Adapts the harmonic-gauge disjoint-patch non-uniqueness construction to the 3D cube Q_L in weak H^1(Q_L) DtN form (pairing_eq_of_harmonic_gauge_3d, disjoint_patch_not_unique_any_placement_3d), proving that without a boundary-layer restriction disjoint-patch uniqueness fails on the same face, adjacent faces, and opposite faces, and pairing this obstruction with the sharp adjacent-face uniqueness theorem under an unknown affine boundary layer.
+  note: Adapts the harmonic-gauge disjoint-patch invariance to weak H^1(Q_L) DtN pairings on the 3D cube and proves complete disjoint-patch non-uniqueness across same, adjacent, and opposite faces, paired with our sharp positive adjacent-face uniqueness (patches anywhere on two adjacent faces) and logarithmic stability theorems inside AffineAprioriClass.
+- title: Stable determination of conductivity by boundary measurements
+  authors:
+  - Giovanni Alessandrini
+  type: paper
+  location: Applicable Analysis 27 (1988), no. 1-3, 153-172; doi:10.1080/00036818808839730
+  relationship: adapts
+  author_endorsement: n/a
+  note: Adapts weak H^1 Alessandrini stability to doubly-local adjacent-face partial data on Q_L, yielding quantitative logarithmic stability across an unknown affine boundary layer.
 completeness:
   scope: complete
-  note: All 4 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  note: All 6 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -43,36 +51,46 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Formalized the adjacent-face edge-kernel double-integral formula, core energy duality bound, layer recovery and interior uniqueness (adjacent_face_calderon_unique_3d + non-constant witness), and the Daude-Kamran-Nicoleau harmonic-gauge counterexample proving non-uniqueness across same, adjacent, and opposite disjoint patches.
+    prompting_notes: Formalized adjacent-face local current continuation and swap symmetry (Theorem B for patches anywhere on two adjacent faces), quantitative adjacent-face logarithmic stability across unknown affine layers (PS1-PS3), and the matching harmonic-gauge disjoint-patch non-uniqueness obstruction across same, adjacent, and opposite faces.
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: 'None between Palomar.Challenge and Palomar.Solution. The uniqueness theorem adjacent_face_calderon_unique_3d applies to conductivities in AffineAprioriClass (with sqrt(gamma) affine near dQ_L and unknown coefficients) measured on open patches containing half-discs meeting at a cube edge; the matching harmonic-gauge obstruction theorems require C^3 harmonic gauge functions c and prove failure of disjoint-patch uniqueness on same, adjacent, and opposite faces when the affine-layer condition is removed (and even with AffineLayerClass on opposite faces).'
+  divergences: 'None between Palomar.Challenge and Palomar.Solution. Theorem B applies to arbitrary open patches anywhere inside two adjacent open faces; the logarithmic stability theorem applies to half-discs around a common edge point with existential constants K, eps_0 > 0; and the obstruction theorem exhibits explicit non-uniqueness across same, adjacent, and opposite faces.'
 review:
   status: self-assessed
   reviewers:
   - Skyler Niedzielski
   notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
 alignment:
-  namespace: AdjacentFaceCalderonAndObstruction3DChallenge
+  namespace: AdjacentFaceCalderonObstruction3DChallenge
   statements:
-  - source: Adjacent-face 3D Calderon uniqueness with unknown affine boundary layer
-    lean: AdjacentFaceCalderonAndObstruction3DChallenge.adjacent_face_calderon_unique_3d
+  - source: Theorem B adjacent-face 3D Calderon uniqueness with patches anywhere on two adjacent faces
+    lean: AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_unique_anywhere_3d
     module: Palomar.Solution
     status: proved
-    note: Delegates to AdjacentFaceKernelBound3D.adjacent_face_calderon_unique.
-  - source: Non-constant witness and disjoint open patches for adjacent-face 3D Calderon uniqueness
-    lean: AdjacentFaceCalderonAndObstruction3DChallenge.adjacent_face_calderon_unique_nonvacuous_3d
+    note: Bridges to AdjacentFaceTheoremB3D.adjacent_face_calderon_unique_anywhere.
+  - source: Non-vacuity of Theorem B on disjoint centre patches staying distance L/4 from the edge
+    lean: AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_unique_anywhere_nonvacuous_3d
     module: Palomar.Solution
     status: proved
-    note: Delegates to AdjacentFaceKernelBound3D.adjacent_face_calderon_unique_nonvacuous.
-  - source: Harmonic-gauge disjoint-patch DtN pairing invariance (Daude-Kamran-Nicoleau 2019)
-    lean: AdjacentFaceCalderonAndObstruction3DChallenge.pairing_eq_of_harmonic_gauge_3d
+    note: Bridges to AdjacentFaceTheoremB3D.adjacent_face_calderon_unique_anywhere_nonvacuous.
+  - source: Adjacent-face 3D Calderon quantitative logarithmic stability across an unknown affine layer
+    lean: AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_log_stability_3d
     module: Palomar.Solution
     status: proved
-    note: Delegates to HarmonicGaugeDisjointPatch3D.pairing_eq_of_harmonic_gauge.
+    note: Bridges to AdjacentFaceLogStability3D.adjacent_face_calderon_log_stability.
+  - source: Non-vacuity of adjacent-face logarithmic stability for every noise level eps >= 0
+    lean: AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_log_stability_nonvacuous_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to AdjacentFaceLogStability3D.adjacent_face_calderon_log_stability_nonvacuous.
+  - source: Harmonic-gauge disjoint-patch invariance (Daude-Kamran-Nicoleau 2019)
+    lean: AdjacentFaceCalderonObstruction3DChallenge.pairing_eq_of_harmonic_gauge_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to HarmonicGaugeDisjointPatch3D.pairing_eq_of_harmonic_gauge.
   - source: Complete disjoint-patch non-uniqueness across same, adjacent, and opposite faces + witness breaking AffineLayer
-    lean: AdjacentFaceCalderonAndObstruction3DChallenge.disjoint_patch_not_unique_any_placement_3d
+    lean: AdjacentFaceCalderonObstruction3DChallenge.disjoint_patch_not_unique_any_placement_3d
     module: Palomar.Solution
     status: proved
     note: Combines adjacent_face_harmonic_witness, witness_not_affineLayer, and disjoint_patch_not_unique_any_placement.
