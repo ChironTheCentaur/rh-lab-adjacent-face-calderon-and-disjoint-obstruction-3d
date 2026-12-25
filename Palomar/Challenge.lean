@@ -217,5 +217,46 @@ theorem disjoint_patch_not_unique_any_placement_3d {L : ℝ} (hL : 0 < L) :
       ∀ x ∈ closedBox L, γ₁ x = γ₂ x := by
   sorry
 
+/-- **Theorem C (Separate-Patch Adjacent-Face Log-Log Stability, Patches Anywhere — SS4 + SS5):**
+Under the exact hypotheses of Theorem B (arbitrary open patches `V_D` on `{x₁ = L/2}` and `V_N` on
+`{x₀ = L/2}`, NOT required to touch the common edge), there exist uniform `K, ε₀ > 0` such that
+`ε`-close doubly-local weak `H¹(Q_L)` DtN data (`0 < ε < ε₀`) imply
+`|γ₁ x - γ₂ x| ≤ K (log (log (1 / ε)))^{-(2/5)·2α/(2α+3)}` everywhere on `[-L/2, L/2]³`. -/
+theorem adjacent_face_calderon_loglog_stability_anywhere_3d {L R c C Λ M β N α S_H : ℝ} (hL : 0 < L)
+    (hRL : 2 * R < L) (hc : 0 < c) (hcC : c ≤ C) (hΛ : 0 ≤ Λ) (hM : 0 ≤ M) (hβ : 0 < β)
+    (hβ1 : β ≤ 1) (hN0 : 0 ≤ N) (hα : 0 < α)
+    {V_D V_N : Set R3} (hVD : IsOpen V_D) (hVN : IsOpen V_N)
+    (hDface : ∀ x ∈ V_D, IsBoxBdryPoint L x → x 1 = L / 2 ∧ |x 0| < L / 2 ∧ |x 2| < L / 2)
+    (hNface : ∀ x ∈ V_N, IsBoxBdryPoint L x → x 0 = L / 2 ∧ |x 1| < L / 2 ∧ |x 2| < L / 2)
+    (hD : ∃ q ∈ V_D, IsBoxBdryPoint L q) (hN : ∃ p ∈ V_N, IsBoxBdryPoint L p) :
+    ∃ K ε₀ : ℝ, 0 < K ∧ 0 < ε₀ ∧ ∀ (γ₁ γ₂ : R3 → ℝ),
+      AffineAprioriClass L R c C Λ M β N α S_H γ₁ →
+      AffineAprioriClass L R c C Λ M β N α S_H γ₂ →
+      ∀ ε : ℝ, 0 < ε → ε < ε₀ →
+      HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) V_D V_N ε →
+      ∀ x ∈ closedBox L,
+        |γ₁ x - γ₂ x| ≤ K * Real.log (Real.log (1 / ε)) ^ (-(2 / 5 * (2 * α / (2 * α + 3)))) := by
+  sorry
+
+/-- **Two-Conductivity Separation Witness for Separate-Patch Log-Log Stability:**
+Exhibits two genuinely different conductivities (`√γ₁ = 4L + x₀` vs `γ₂ = (4L)²`) on disjoint centre
+patches staying distance `L/4` from the edge, satisfying the log-log stability bound and proving their
+local DtN maps cannot be `ε`-close for sufficiently small `ε > 0`. -/
+theorem separate_patch_loglog_two_conductivities_3d {L R : ℝ} (hL : 0 < L) (hRL : 2 * R < L) :
+    ∃ γ₁ γ₂ : R3 → ℝ,
+      AffineAprioriClass L R (L ^ 2) ((7 * L) ^ 2) (10 * L) 2 1 0 1 0 γ₁ ∧
+      AffineAprioriClass L R (L ^ 2) ((7 * L) ^ 2) (10 * L) 2 1 0 1 0 γ₂ ∧
+      (∃ x ∈ closedBox L, γ₁ x ≠ γ₂ x) ∧
+      Disjoint (centrePatch L 1) (centrePatch L 0) ∧
+      (∀ x ∈ centrePatch L 1, |x 0| < L / 4) ∧ (∀ x ∈ centrePatch L 0, |x 1| < L / 4) ∧
+      ∃ K ε₀ ε₁ : ℝ, 0 < K ∧ 0 < ε₀ ∧ 0 < ε₁ ∧
+        (∀ ε : ℝ, 0 < ε → ε < ε₀ →
+          HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) (centrePatch L 1) (centrePatch L 0) ε →
+          ∀ x ∈ closedBox L,
+            |γ₁ x - γ₂ x| ≤ K * Real.log (Real.log (1 / ε)) ^ (-(2 / 5 * (2 * (1 : ℝ) / (2 * 1 + 3))))) ∧
+        (∀ ε : ℝ, 0 < ε → ε < ε₁ →
+          ¬ HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) (centrePatch L 1) (centrePatch L 0) ε) := by
+  sorry
+
 end AdjacentFaceCalderonObstruction3DChallenge
 end

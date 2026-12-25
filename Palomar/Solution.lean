@@ -8,6 +8,8 @@ public import Mathlib
 import MathlibExt.Analysis.Scattering.AdjacentFaceTheoremB3D
 import MathlibExt.Analysis.Scattering.AdjacentFaceLogStability3D
 import MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D
+import MathlibExt.Analysis.Scattering.SeparatePatchEdgeGapDecay3D
+import MathlibExt.Analysis.Scattering.SeparatePatchLogLogExample3D
 
 set_option autoImplicit false
 @[expose] public section
@@ -554,6 +556,65 @@ theorem disjoint_patch_not_unique_any_placement_3d {L : ℝ} (hL : 0 < L) :
           (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hc₂.contDiff.continuous)
           (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hc₂.bnd)
           _ _ 0).mpr (by rw [qP_eq L, qM_eq L]; exact hloc))
+
+theorem adjacent_face_calderon_loglog_stability_anywhere_3d {L R c C Λ M β N α S_H : ℝ} (hL : 0 < L)
+    (hRL : 2 * R < L) (hc : 0 < c) (hcC : c ≤ C) (hΛ : 0 ≤ Λ) (hM : 0 ≤ M) (hβ : 0 < β)
+    (hβ1 : β ≤ 1) (hN0 : 0 ≤ N) (hα : 0 < α)
+    {V_D V_N : Set R3} (hVD : IsOpen V_D) (hVN : IsOpen V_N)
+    (hDface : ∀ x ∈ V_D, IsBoxBdryPoint L x → x 1 = L / 2 ∧ |x 0| < L / 2 ∧ |x 2| < L / 2)
+    (hNface : ∀ x ∈ V_N, IsBoxBdryPoint L x → x 0 = L / 2 ∧ |x 1| < L / 2 ∧ |x 2| < L / 2)
+    (hD : ∃ q ∈ V_D, IsBoxBdryPoint L q) (hN : ∃ p ∈ V_N, IsBoxBdryPoint L p) :
+    ∃ K ε₀ : ℝ, 0 < K ∧ 0 < ε₀ ∧ ∀ (γ₁ γ₂ : R3 → ℝ),
+      AffineAprioriClass L R c C Λ M β N α S_H γ₁ →
+      AffineAprioriClass L R c C Λ M β N α S_H γ₂ →
+      ∀ ε : ℝ, 0 < ε → ε < ε₀ →
+      HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) V_D V_N ε →
+      ∀ x ∈ closedBox L,
+        |γ₁ x - γ₂ x| ≤ K * Real.log (Real.log (1 / ε)) ^ (-(2 / 5 * (2 * α / (2 * α + 3)))) := by
+  obtain ⟨K, ε₀, hK, hε₀, hmain⟩ :=
+    MathlibExt.Analysis.Scattering.SeparatePatchEdgeGapDecay3D.adjacent_face_calderon_loglog_stability_anywhere
+      hL hRL hc hcC hΛ hM hβ hβ1 hN0 hα hVD hVN hDface hNface hD hN
+  refine ⟨K, ε₀, hK, hε₀, fun γ₁ γ₂ hc₁ hc₂ ε hε hεlt hdata => ?_⟩
+  exact hmain γ₁ γ₂ (toExtAffineAprioriClass hc₁) (toExtAffineAprioriClass hc₂) ε hε hεlt
+    ((localDtNClose_iff hL hc
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hc₁.1.1.continuous)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hc₁.1.2.1)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hc₂.1.1.continuous)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hc₂.1.2.1)
+      V_D V_N ε).mp hdata)
+
+theorem separate_patch_loglog_two_conductivities_3d {L R : ℝ} (hL : 0 < L) (hRL : 2 * R < L) :
+    ∃ γ₁ γ₂ : R3 → ℝ,
+      AffineAprioriClass L R (L ^ 2) ((7 * L) ^ 2) (10 * L) 2 1 0 1 0 γ₁ ∧
+      AffineAprioriClass L R (L ^ 2) ((7 * L) ^ 2) (10 * L) 2 1 0 1 0 γ₂ ∧
+      (∃ x ∈ closedBox L, γ₁ x ≠ γ₂ x) ∧
+      Disjoint (centrePatch L 1) (centrePatch L 0) ∧
+      (∀ x ∈ centrePatch L 1, |x 0| < L / 4) ∧ (∀ x ∈ centrePatch L 0, |x 1| < L / 4) ∧
+      ∃ K ε₀ ε₁ : ℝ, 0 < K ∧ 0 < ε₀ ∧ 0 < ε₁ ∧
+        (∀ ε : ℝ, 0 < ε → ε < ε₀ →
+          HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) (centrePatch L 1) (centrePatch L 0) ε →
+          ∀ x ∈ closedBox L,
+            |γ₁ x - γ₂ x| ≤ K * Real.log (Real.log (1 / ε)) ^ (-(2 / 5 * (2 * (1 : ℝ) / (2 * 1 + 3))))) ∧
+        (∀ ε : ℝ, 0 < ε → ε < ε₁ →
+          ¬ HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) (centrePatch L 1) (centrePatch L 0) ε) := by
+  obtain ⟨γ₁, γ₂, h₁, h₂, hne, hdisj, ha1, ha2, K, ε₀, ε₁, hK, hε₀, hε₁, hstab, hnot⟩ :=
+    MathlibExt.Analysis.Scattering.SeparatePatchLogLogExample3D.separate_patch_loglog_two_conductivities hL hRL
+  refine ⟨γ₁, γ₂, fromExtAffineAprioriClass h₁, fromExtAffineAprioriClass h₂, hne, hdisj, ha1, ha2,
+    K, ε₀, ε₁, hK, hε₀, hε₁, fun ε hε hεlt hdata => ?_, fun ε hε hεlt hdata => ?_⟩
+  · exact hstab ε hε hεlt
+      ((localDtNClose_iff hL (pow_pos hL 2)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 h₁.contDiff.continuous)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 h₁.bnd)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 h₂.contDiff.continuous)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 h₂.bnd)
+        _ _ ε).mp hdata)
+  · exact hnot ε hε hεlt
+      ((localDtNClose_iff hL (pow_pos hL 2)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 h₁.contDiff.continuous)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 h₁.bnd)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 h₂.contDiff.continuous)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 h₂.bnd)
+        _ _ ε).mp hdata)
 
 end AdjacentFaceCalderonObstruction3DChallenge
 end

@@ -35,7 +35,7 @@ sources:
   note: Adapts weak H^1 Alessandrini stability to doubly-local adjacent-face partial data on Q_L, yielding quantitative logarithmic stability across an unknown affine boundary layer.
 completeness:
   scope: complete
-  note: All 6 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  note: All 8 comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -55,7 +55,7 @@ automation:
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
 fidelity:
-  divergences: 'None between Palomar.Challenge and Palomar.Solution. Theorem B applies to arbitrary open patches anywhere inside two adjacent open faces; the logarithmic stability theorem applies to half-discs around a common edge point with existential constants K, eps_0 > 0; and the obstruction theorem exhibits explicit non-uniqueness across same, adjacent, and opposite faces.'
+  divergences: None between Palomar.Challenge and Palomar.Solution. Theorem B applies to arbitrary open patches anywhere inside two adjacent open faces; the logarithmic stability theorem applies to half-discs around a common edge point with existential constants K, eps_0 > 0; and the obstruction theorem exhibits explicit non-uniqueness across same, adjacent, and opposite faces.
 review:
   status: self-assessed
   reviewers:
@@ -94,5 +94,15 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Combines adjacent_face_harmonic_witness, witness_not_affineLayer, and disjoint_patch_not_unique_any_placement.
+  - source: Theorem C separate-patch adjacent-face quantitative log-log stability for patches anywhere on two adjacent faces (SS4 + SS5)
+    lean: AdjacentFaceCalderonObstruction3DChallenge.adjacent_face_calderon_loglog_stability_anywhere_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to SeparatePatchEdgeGapDecay3D.adjacent_face_calderon_loglog_stability_anywhere.
+  - source: Two-conductivity witness (sqrt(gamma_1) = 4L + x_0 vs gamma_2 = (4L)^2) on disjoint centre patches distance L/4 from the edge
+    lean: AdjacentFaceCalderonObstruction3DChallenge.separate_patch_loglog_two_conductivities_3d
+    module: Palomar.Solution
+    status: proved
+    note: Bridges to SeparatePatchLogLogExample3D.separate_patch_loglog_two_conductivities.
 acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 related_formalizations: []
