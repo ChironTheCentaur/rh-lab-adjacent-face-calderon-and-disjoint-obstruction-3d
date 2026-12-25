@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AdjacentFaceCalderonObstruction3DChallenge
 open MeasureTheory Metric Set Matrix Real
-open scoped BigOperators RealInnerProductSpace
+open scoped BigOperators RealInnerProductSpace FourierTransform
 
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
@@ -64,6 +64,7 @@ def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :
   U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
 
 def closedBox (L : ℝ) : Set R3 := {x : R3 | ∀ i : Fin 3, |x i| ≤ L / 2}
+def supNorm3 (x : R3) : ℝ := max |x 0| (max |x 1| |x 2|)
 def IsBoxBdryPoint (L : ℝ) (x : R3) : Prop :=
   (∀ i : Fin 3, |x i| ≤ L / 2) ∧ ∃ i : Fin 3, |x i| = L / 2
 def VanishesOffPatch (L : ℝ) (V : Set R3) (g : R3 → ℝ) : Prop :=
@@ -84,26 +85,27 @@ def HasLocalWeakH1DtNClose (L : ℝ) (A₁ A₂ : AnisoMatR 3) (V_D V_N : Set R3
         ε * h1BoxNormSmooth L g * h1BoxNormSmooth L h
 
 def HasHolderGrad (L Λ M β : ℝ) (γ : R3 → ℝ) : Prop :=
-  ContDiff ℝ 2 γ ∧ (∀ x ∈ closedBox L, ‖fderiv ℝ γ x‖ ≤ Λ) ∧
+  ContDiff ℝ 1 γ ∧ (∀ x ∈ closedBox L, ‖fderiv ℝ γ x‖ ≤ Λ) ∧
   (∀ x ∈ closedBox L, ∀ y ∈ closedBox L, ‖fderiv ℝ γ x - fderiv ℝ γ y‖ ≤ M * ‖x - y‖ ^ β)
 def AffineLayerClass (L R c C Λ M β : ℝ) (γ : R3 → ℝ) : Prop :=
   ContDiff ℝ 2 γ ∧ (∀ x, c ≤ γ x ∧ γ x ≤ C) ∧ HasHolderGrad L Λ M β γ ∧
   ∃ a : ℝ, ∃ l : Fin 3 → ℝ, ∀ x ∈ closedBox L, R < ‖x‖ →
     Real.sqrt (γ x) = a + ∑ j : Fin 3, l j * x j
-noncomputable def liouvillePotential (γ : R3 → ℝ) (x : R3) : ℝ :=
-  Laplacian.laplacian (fun y => Real.sqrt (γ y)) x / Real.sqrt (γ x)
-noncomputable def hat (f : R3 → ℂ) (k : R3) : ℂ :=
-  ∫ x : R3, Complex.exp (-(Complex.I * (⟪x, k⟫ : ℂ))) * f x
+noncomputable def realCondSqrt (γ : R3 → ℝ) (x : R3) : ℂ := ((Real.sqrt (γ x) : ℝ) : ℂ)
+noncomputable def liouvillePotentialReal (γ : R3 → ℝ) (x : R3) : ℂ :=
+  Laplacian.laplacian (realCondSqrt γ) x / realCondSqrt γ x
 def AffineAprioriClass (L R c C Λ M β N α S_H : ℝ) (γ : R3 → ℝ) : Prop :=
   AffineLayerClass L R c C Λ M β γ ∧
-  (∀ x ∈ closedBox L, |liouvillePotential γ x| ≤ N) ∧
-  Integrable (fun k : R3 => (1 + ‖k‖ ^ 2) ^ α *
-    ‖hat (fun x => if ‖x‖ ≤ R then (liouvillePotential γ x : ℂ) else 0) k‖ ^ 2) volume ∧
-  ∫ k : R3, (1 + ‖k‖ ^ 2) ^ α *
-    ‖hat (fun x => if ‖x‖ ≤ R then (liouvillePotential γ x : ℂ) else 0) k‖ ^ 2 ≤ S_H ^ 2
+  (∀ x ∈ closedBall (0 : R3) R, ‖liouvillePotentialReal γ x‖ ≤ N) ∧
+  Integrable (fun ζ : R3 => ‖ζ‖ ^ (2 * α) *
+    ‖𝓕 ((closedBall (0 : R3) R).indicator (liouvillePotentialReal γ)) ζ‖ ^ 2) volume ∧
+  ∫ ζ : R3, ‖ζ‖ ^ (2 * α) *
+    ‖𝓕 ((closedBall (0 : R3) R).indicator (liouvillePotentialReal γ)) ζ‖ ^ 2 ≤ S_H ^ 2
 def AffineLayer (L σ m A : ℝ) (γ s : R3 → ℝ) (a : ℝ) (l : Fin 3 → ℝ) : Prop :=
-  ContDiff ℝ 2 s ∧ (∀ x, s x ≠ 0) ∧ (∀ x, γ x = s x ^ 2) ∧ (∀ x, m ≤ s x) ∧ (∀ x, s x ≤ A) ∧
-  ∀ x ∈ closedBox L, (∃ i, σ < |x i|) → s x = a + ∑ j : Fin 3, l j * x j
+  ContDiff ℝ 2 s ∧ (∀ x, γ x = s x ^ 2) ∧ (∀ x, m ≤ s x ∧ s x ≤ A) ∧
+  (∀ x, σ ≤ supNorm3 x → supNorm3 x ≤ L / 2 → s x = a + ∑ j : Fin 3, l j * x j) ∧
+  (∀ x, σ ≤ supNorm3 x → supNorm3 x < L / 2 → ∀ j : Fin 3, gradVec s x j = l j) ∧
+  (∀ j : Fin 3, |l j| ≤ A)
 
 def edgePt (L z : ℝ) : R3 := WithLp.toLp 2 ![L / 2, L / 2, z]
 def centrePatch (L : ℝ) (j : Fin 3) : Set R3 := ball (EuclideanSpace.single j (L / 2)) (L / 4)

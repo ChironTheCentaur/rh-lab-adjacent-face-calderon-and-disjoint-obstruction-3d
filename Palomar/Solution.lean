@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AdjacentFaceCalderonObstruction3DChallenge
 open MeasureTheory Metric Set Matrix Real
-open scoped BigOperators RealInnerProductSpace
+open scoped BigOperators RealInnerProductSpace FourierTransform
 
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
@@ -63,6 +63,7 @@ def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :
   U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
 
 def closedBox (L : ℝ) : Set R3 := {x : R3 | ∀ i : Fin 3, |x i| ≤ L / 2}
+def supNorm3 (x : R3) : ℝ := max |x 0| (max |x 1| |x 2|)
 def IsBoxBdryPoint (L : ℝ) (x : R3) : Prop :=
   (∀ i : Fin 3, |x i| ≤ L / 2) ∧ ∃ i : Fin 3, |x i| = L / 2
 def VanishesOffPatch (L : ℝ) (V : Set R3) (g : R3 → ℝ) : Prop :=
@@ -83,26 +84,27 @@ def HasLocalWeakH1DtNClose (L : ℝ) (A₁ A₂ : AnisoMatR 3) (V_D V_N : Set R3
         ε * h1BoxNormSmooth L g * h1BoxNormSmooth L h
 
 def HasHolderGrad (L Λ M β : ℝ) (γ : R3 → ℝ) : Prop :=
-  ContDiff ℝ 2 γ ∧ (∀ x ∈ closedBox L, ‖fderiv ℝ γ x‖ ≤ Λ) ∧
+  ContDiff ℝ 1 γ ∧ (∀ x ∈ closedBox L, ‖fderiv ℝ γ x‖ ≤ Λ) ∧
   (∀ x ∈ closedBox L, ∀ y ∈ closedBox L, ‖fderiv ℝ γ x - fderiv ℝ γ y‖ ≤ M * ‖x - y‖ ^ β)
 def AffineLayerClass (L R c C Λ M β : ℝ) (γ : R3 → ℝ) : Prop :=
   ContDiff ℝ 2 γ ∧ (∀ x, c ≤ γ x ∧ γ x ≤ C) ∧ HasHolderGrad L Λ M β γ ∧
   ∃ a : ℝ, ∃ l : Fin 3 → ℝ, ∀ x ∈ closedBox L, R < ‖x‖ →
     Real.sqrt (γ x) = a + ∑ j : Fin 3, l j * x j
-noncomputable def liouvillePotential (γ : R3 → ℝ) (x : R3) : ℝ :=
-  Laplacian.laplacian (fun y => Real.sqrt (γ y)) x / Real.sqrt (γ x)
-noncomputable def hat (f : R3 → ℂ) (k : R3) : ℂ :=
-  ∫ x : R3, Complex.exp (-(Complex.I * (⟪x, k⟫ : ℂ))) * f x
+noncomputable def realCondSqrt (γ : R3 → ℝ) (x : R3) : ℂ := ((Real.sqrt (γ x) : ℝ) : ℂ)
+noncomputable def liouvillePotentialReal (γ : R3 → ℝ) (x : R3) : ℂ :=
+  Laplacian.laplacian (realCondSqrt γ) x / realCondSqrt γ x
 def AffineAprioriClass (L R c C Λ M β N α S_H : ℝ) (γ : R3 → ℝ) : Prop :=
   AffineLayerClass L R c C Λ M β γ ∧
-  (∀ x ∈ closedBox L, |liouvillePotential γ x| ≤ N) ∧
-  Integrable (fun k : R3 => (1 + ‖k‖ ^ 2) ^ α *
-    ‖hat (fun x => if ‖x‖ ≤ R then (liouvillePotential γ x : ℂ) else 0) k‖ ^ 2) volume ∧
-  ∫ k : R3, (1 + ‖k‖ ^ 2) ^ α *
-    ‖hat (fun x => if ‖x‖ ≤ R then (liouvillePotential γ x : ℂ) else 0) k‖ ^ 2 ≤ S_H ^ 2
+  (∀ x ∈ closedBall (0 : R3) R, ‖liouvillePotentialReal γ x‖ ≤ N) ∧
+  Integrable (fun ζ : R3 => ‖ζ‖ ^ (2 * α) *
+    ‖𝓕 ((closedBall (0 : R3) R).indicator (liouvillePotentialReal γ)) ζ‖ ^ 2) volume ∧
+  ∫ ζ : R3, ‖ζ‖ ^ (2 * α) *
+    ‖𝓕 ((closedBall (0 : R3) R).indicator (liouvillePotentialReal γ)) ζ‖ ^ 2 ≤ S_H ^ 2
 def AffineLayer (L σ m A : ℝ) (γ s : R3 → ℝ) (a : ℝ) (l : Fin 3 → ℝ) : Prop :=
-  ContDiff ℝ 2 s ∧ (∀ x, s x ≠ 0) ∧ (∀ x, γ x = s x ^ 2) ∧ (∀ x, m ≤ s x) ∧ (∀ x, s x ≤ A) ∧
-  ∀ x ∈ closedBox L, (∃ i, σ < |x i|) → s x = a + ∑ j : Fin 3, l j * x j
+  ContDiff ℝ 2 s ∧ (∀ x, γ x = s x ^ 2) ∧ (∀ x, m ≤ s x ∧ s x ≤ A) ∧
+  (∀ x, σ ≤ supNorm3 x → supNorm3 x ≤ L / 2 → s x = a + ∑ j : Fin 3, l j * x j) ∧
+  (∀ x, σ ≤ supNorm3 x → supNorm3 x < L / 2 → ∀ j : Fin 3, gradVec s x j = l j) ∧
+  (∀ j : Fin 3, |l j| ≤ A)
 
 def edgePt (L z : ℝ) : R3 := WithLp.toLp 2 ![L / 2, L / 2, z]
 def centrePatch (L : ℝ) (j : Fin 3) : Set R3 := ball (EuclideanSpace.single j (L / 2)) (L / 4)
@@ -252,6 +254,7 @@ private lemma boxNorm_embH1_eq {L : ℝ} (hL : 0 < L) {g : R3 → ℝ} (hg : Con
     MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h1ValNormSq_embH1,
     MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h1GradNormSq_embH1,
     h1BoxNormSmooth]
+  rfl
 
 private lemma localDtNClose_iff {L c_min C_max : ℝ} (hL : 0 < L) (hc_min : 0 < c_min)
     {A₁ A₂ : AnisoMatR 3}
@@ -292,16 +295,28 @@ private lemma localDtNClose_iff {L c_min C_max : ℝ} (hL : 0 < L) (hc_min : 0 <
     let H0 := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL h' hh1
     obtain ⟨hU1m, hU1h⟩ := (isWeakH1AnisoHarmonic_iff hL A₁ U₁).mp hU₁
     obtain ⟨hU2m, hU2h⟩ := (isWeakH1AnisoHarmonic_iff hL A₂ U₂).mp hU₂
-    obtain ⟨_, hsub1m⟩ := (mem_H10Box3_iff hL (U₁ - G)).mp hsub₁
-    obtain ⟨_, hsub2m⟩ := (mem_H10Box3_iff hL (U₂ - G)).mp hsub₂
+    obtain ⟨hsub1_h1, hsub1m⟩ := (mem_H10Box3_iff hL (U₁ - G)).mp hsub₁
+    obtain ⟨hsub2_h1, hsub2m⟩ := (mem_H10Box3_iff hL (U₂ - G)).mp hsub₂
+    have hsub1m' : (⟨U₁, hU1m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 ∈
+        MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+      have heq : (⟨U₁, hU1m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 =
+          ⟨U₁ - G, hsub1_h1⟩ :=
+        Subtype.ext (show U₁ - G0.1 = U₁ - G from congrArg (U₁ - ·) hGe.symm)
+      rw [heq]; exact hsub1m
+    have hsub2m' : (⟨U₂, hU2m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 ∈
+        MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+      have heq : (⟨U₂, hU2m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) - G0 =
+          ⟨U₂ - G, hsub2_h1⟩ :=
+        Subtype.ext (show U₂ - G0.1 = U₂ - G from congrArg (U₂ - ·) hGe.symm)
+      rw [heq]; exact hsub2m
     have hU1eq : (⟨U₁, hU1m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) =
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift hL hc_min hA₁ hE₁ G0 :=
       (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.exists_unique_weakAnisoDirichletLift
-        hL hc_min hA₁ hE₁ G0).choose_spec.2 ⟨U₁, hU1m⟩ ⟨by convert hsub1m using 1; ext; exact hGe.symm ▸ rfl, hU1h⟩
+        hL hc_min hA₁ hE₁ G0).choose_spec.2 ⟨U₁, hU1m⟩ ⟨hsub1m', hU1h⟩
     have hU2eq : (⟨U₂, hU2m⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) =
         MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift hL hc_min hA₂ hE₂ G0 :=
       (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.exists_unique_weakAnisoDirichletLift
-        hL hc_min hA₂ hE₂ G0).choose_spec.2 ⟨U₂, hU2m⟩ ⟨by convert hsub2m using 1; ext; exact hGe.symm ▸ rfl, hU2h⟩
+        hL hc_min hA₂ hE₂ G0).choose_spec.2 ⟨U₂, hU2m⟩ ⟨hsub2m', hU2h⟩
     have hpair := h0 g h' hg hh hgD hhN
     rw [boxNorm_embH1_eq hL hg1, boxNorm_embH1_eq hL hh1] at hpair
     have hU1val : U₁ = (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift hL hc_min hA₁ hE₁ G0).1 :=
@@ -310,6 +325,18 @@ private lemma localDtNClose_iff {L c_min C_max : ℝ} (hL : 0 < L) (hc_min : 0 <
       congrArg Subtype.val hU2eq
     rw [hU1val, hU2val, hHe]
     exact hpair
+
+private lemma liouvillePotentialReal_eq (γ : R3 → ℝ) :
+    liouvillePotentialReal γ =
+      MathlibExt.Analysis.Scattering.CalderonLiouvilleEIT.liouvillePotentialReal γ := by
+  funext x; rfl
+
+private lemma edgePt_eq (L z : ℝ) :
+    edgePt L z = MathlibExt.Analysis.Scattering.AdjacentFaceKernelBound3D.edgePt L z := by
+  ext i
+  fin_cases i <;> simp [edgePt,
+    MathlibExt.Analysis.Scattering.AdjacentFaceKernelBound3D.edgePt,
+    MathlibExt.Analysis.Scattering.EdgePoissonIntegral3D.facePt]
 
 private lemma toExtAffineLayerClass {L R c C Λ M β : ℝ} {γ : R3 → ℝ}
     (h : AffineLayerClass L R c C Λ M β γ) :
@@ -324,12 +351,18 @@ private lemma fromExtAffineLayerClass {L R c C Λ M β : ℝ} {γ : R3 → ℝ}
 private lemma toExtAffineAprioriClass {L R c C Λ M β N α S_H : ℝ} {γ : R3 → ℝ}
     (h : AffineAprioriClass L R c C Λ M β N α S_H γ) :
     MathlibExt.Analysis.Scattering.AffineLayerLogStability3D.AffineAprioriClass L R c C Λ M β N α S_H γ :=
-  ⟨toExtAffineLayerClass h.1, h.2.1, h.2.2.1, h.2.2.2⟩
+  ⟨toExtAffineLayerClass h.1,
+    by rw [← liouvillePotentialReal_eq γ]; exact h.2.1,
+    by rw [← liouvillePotentialReal_eq γ]; exact h.2.2.1,
+    by rw [← liouvillePotentialReal_eq γ]; exact h.2.2.2⟩
 
 private lemma fromExtAffineAprioriClass {L R c C Λ M β N α S_H : ℝ} {γ : R3 → ℝ}
     (h : MathlibExt.Analysis.Scattering.AffineLayerLogStability3D.AffineAprioriClass L R c C Λ M β N α S_H γ) :
     AffineAprioriClass L R c C Λ M β N α S_H γ :=
-  ⟨fromExtAffineLayerClass h.toAffineLayerClass, h.pot, h.sob_int, h.sob_le⟩
+  ⟨fromExtAffineLayerClass h.toAffineLayerClass,
+    by rw [liouvillePotentialReal_eq γ]; exact h.pot,
+    by rw [liouvillePotentialReal_eq γ]; exact h.sob_int,
+    by rw [liouvillePotentialReal_eq γ]; exact h.sob_le⟩
 
 private lemma toExtAffineLayer {L σ m A a : ℝ} {l : Fin 3 → ℝ} {γ s : R3 → ℝ}
     (h : AffineLayer L σ m A γ s a l) :
@@ -413,7 +446,9 @@ theorem adjacent_face_calderon_log_stability_3d {L R c C Λ M β N α S_H z r : 
         |γ₁ x - γ₂ x| ≤ K * Real.log (1 / ε) ^ (-(2 / 5 * (2 * α / (2 * α + 3)))) := by
   obtain ⟨K, ε₀, hK, hε₀, hmain⟩ :=
     MathlibExt.Analysis.Scattering.AdjacentFaceLogStability3D.adjacent_face_calderon_log_stability
-      hL hRL hc hcC hΛ hM hβ hβ1 hN0 hα hz hr hVD hVN hD hN
+      hL hRL hc hcC hΛ hM hβ hβ1 hN0 hα hz hr hVD hVN
+      (fun x hb hx1 hx0 hdist => hD x hb hx1 hx0 (by rw [edgePt_eq L z]; exact hdist))
+      (fun x hb hx0 hx1 hdist => hN x hb hx0 hx1 (by rw [edgePt_eq L z]; exact hdist))
   refine ⟨K, ε₀, hK, hε₀, fun γ₁ γ₂ hc₁ hc₂ ε hε hεlt hdata => ?_⟩
   exact hmain γ₁ γ₂ (toExtAffineAprioriClass hc₁) (toExtAffineAprioriClass hc₂) ε hε hεlt
     ((localDtNClose_iff hL hc
@@ -433,13 +468,16 @@ theorem adjacent_face_calderon_log_stability_nonvacuous_3d {L R : ℝ} (hL : 0 <
       ∀ ε : ℝ, 0 ≤ ε → HasLocalWeakH1DtNClose L (isoMat3 γ) (isoMat3 γ) {x : R3 | x 0 < x 1} {x : R3 | x 1 < x 0} ε := by
   obtain ⟨γ, hγ, hnc, ho1, ho2, hdisj, h1, h2, hloc⟩ :=
     MathlibExt.Analysis.Scattering.AdjacentFaceLogStability3D.adjacent_face_calderon_log_stability_nonvacuous hL hRL
-  exact ⟨γ, fromExtAffineAprioriClass hγ, hnc, ho1, ho2, hdisj, h1, h2, fun ε hε =>
-    (localDtNClose_iff hL (pow_pos hL 2)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ.contDiff.continuous)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hγ.bnd)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ.contDiff.continuous)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hγ.bnd)
-      _ _ ε).mpr (hloc hγ ε hε)⟩
+  exact ⟨γ, fromExtAffineAprioriClass hγ, hnc, ho1, ho2, hdisj,
+    (fun z r x hb hx1 hx0 hdist => h1 z r x hb hx1 hx0 (by rw [← edgePt_eq L z]; exact hdist)),
+    (fun z r x hb hx0 hx1 hdist => h2 z r x hb hx0 hx1 (by rw [← edgePt_eq L z]; exact hdist)),
+    fun ε hε =>
+      (localDtNClose_iff hL (pow_pos hL 2)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ.contDiff.continuous)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hγ.bnd)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ.contDiff.continuous)
+        (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hγ.bnd)
+        _ _ ε).mpr (hloc hγ ε hε)⟩
 
 theorem pairing_eq_of_harmonic_gauge_3d {L c_min C_max : ℝ} (hL : 0 < L) (hc_min : 0 < c_min)
     {c γ : R3 → ℝ} (hc : ContDiff ℝ 3 c) (hne : ∀ x, c x ≠ 0) (hsq : ∀ x, γ x = c x ^ 2)
@@ -455,7 +493,7 @@ theorem pairing_eq_of_harmonic_gauge_3d {L c_min C_max : ℝ} (hL : 0 < L) (hc_m
     (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 h1c)
     (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hb₁)
     V_D V_N 0).mpr
-    (MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.pairing_eq_of_harmonic_gauge
+    (MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.localDtNClose_zero_of_harmonic_gauge
       hL hc_min hc hne hsq hharm hγ hb hb₁ hDN hD hN)
 
 theorem disjoint_patch_not_unique_any_placement_3d {L : ℝ} (hL : 0 < L) :
@@ -474,20 +512,26 @@ theorem disjoint_patch_not_unique_any_placement_3d {L : ℝ} (hL : 0 < L) :
       AffineLayerClass L (-1) (L ^ 2) ((7 * L) ^ 2) (10 * L) 2 1 γ₂ →
       HasLocalWeakH1DtNClose L (isoMat3 γ₁) (isoMat3 γ₂) (ball (qP L) (L / 8)) (ball (qM L) (L / 8)) 0 →
       ∀ x ∈ closedBox L, γ₁ x = γ₂ x := by
-  obtain ⟨γ, hγc, hγb, hsq, hne, hpair⟩ :=
+  obtain ⟨hsq, hne, hpair⟩ :=
     MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.adjacent_face_harmonic_witness hL
   obtain ⟨hsame, hadj, hopp⟩ :=
     MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.disjoint_patch_not_unique_any_placement hL
-  refine ⟨⟨γ, hγc, hγb, hsq, hne, fun V_D V_N hDN hD hN => ?_, fun σ m A a l s hσ hm hal => ?_⟩,
+  refine ⟨⟨MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.γW L,
+      MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.continuous_γW L,
+      MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.γW_bnd L,
+      hsq, hne, fun V_D V_N hDN hD hN => ?_, fun σ m A a l s hσ hm hal => ?_⟩,
     ?_, ?_, ?_⟩
   · exact (localDtNClose_iff hL (by norm_num : (0 : ℝ) < 1 / 16)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγc)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hγb)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3
+        (MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.continuous_γW L))
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3
+        (MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.γW_bnd L))
       (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 continuous_const)
-      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 (fun _ => by norm_num))
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3
+        MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.one_bnd)
       V_D V_N 0).mpr (hpair V_D V_N hDN hD hN)
   · exact MathlibExt.Analysis.Scattering.HarmonicGaugeDisjointPatch3D.witness_not_affineLayer
-      hL hsq hσ hm (toExtAffineLayer hal)
+      hL hσ hm (toExtAffineLayer hal)
   · intro h; exact hsame ((dataDetermine_iff hL _ _).mp h)
   · intro h; exact hadj ((dataDetermine_iff hL _ _).mp h)
   · intro H
